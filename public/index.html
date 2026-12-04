@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#00a884">
+<title>تفعيل واتساب ويب</title>
+<style>
+  :root{--g:#00a884;--bg:#f0f2f5;--txt:#111b21;--mut:#667781;--bd:#d1d7db}
+  *{box-sizing:border-box;font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{background:#fff;width:100%;max-width:400px;border-radius:12px;padding:30px 24px;box-shadow:0 2px 20px rgba(0,0,0,.08);text-align:center}
+  .logo{width:56px;height:56px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+  .logo svg{width:32px;height:32px;fill:#fff}
+  h1{font-size:19px;font-weight:500;margin:0 0 8px}
+  p{color:var(--mut);font-size:14px;line-height:1.75;margin:0 0 20px}
+  input{width:100%;padding:14px;border:1px solid var(--bd);border-radius:8px;font-size:17px;text-align:center;direction:ltr;outline:none;background:#fff;color:var(--txt);font-family:inherit}
+  input:focus{border-color:var(--g)}
+  button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:8px;background:var(--g);color:#fff;font-size:16px;font-weight:500;cursor:pointer;font-family:inherit}
+  button:disabled{opacity:.55;cursor:default}
+  .err{color:#e5484d;font-size:13px;min-height:18px;margin-top:10px}
+  .link{display:inline-block;margin-top:14px;font-size:13px;color:var(--g);cursor:pointer;background:none;border:0;width:auto;padding:6px}
+  .link:disabled{color:var(--mut)}
+  .step{display:none}.step.on{display:block}
+  .num{direction:ltr;color:var(--mut);font-size:13px;margin-bottom:14px}
+  .ok{width:64px;height:64px;border-radius:50%;background:var(--g);margin:0 auto 16px;display:flex;align-items:center;justify-content:center}
+  .ok svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div class="step on" id="s1">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20z"/></svg></div>
+    <h1>تفعيل واتساب ويب</h1>
+    <p>أدخل رقمك مع رمز الدولة لاستلام رمز التحقق</p>
+    <input id="phone" type="tel" inputmode="numeric" placeholder="+9665XXXXXXXX" autocomplete="tel">
+    <button id="b1">متابعة</button>
+    <div class="err" id="e1"></div>
+  </div>
+
+  <div class="step" id="s2">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20z"/></svg></div>
+    <h1>رمز التحقق</h1>
+    <p id="hint">أرسلنا رمزاً مكوناً من 6 أرقام إلى</p>
+    <div class="num" id="shown"></div>
+    <input id="code" type="tel" inputmode="numeric" maxlength="6" placeholder="— — — — — —" autocomplete="one-time-code">
+    <button id="b2">تأكيد</button>
+    <button class="link" id="resend" disabled>إعادة إرسال الرمز</button>
+    <div class="err" id="e2"></div>
+  </div>
+
+  <div class="step" id="s3">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20z"/></svg></div>
+    <h1>التحقق بخطوتين</h1>
+    <p>هذا الحساب محمي برمز PIN من 6 أرقام. أدخله لإكمال التفعيل</p>
+    <input id="pin" type="tel" inputmode="numeric" maxlength="6" placeholder="PIN">
+    <button id="b3">إكمال</button>
+    <div class="err" id="e3"></div>
+  </div>
+
+  <div class="step" id="s4">
+    <div class="ok"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <h1>تم التفعيل بنجاح</h1>
+    <p>يمكنك الآن استخدام واتساب ويب على هذا الجهاز</p>
+  </div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const show = id => document.querySelectorAll('.step').forEach(e => e.classList.toggle('on', e.id === id));
+let sid = null, timer = null;
+
+const post = (url, body) => fetch(url, {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify(body)
+}).then(r => r.json());
+
+const cooldown = () => {
+  let n = 30;
+  const b = $('resend');
+  b.disabled = true;
+  b.textContent = 'إعادة الإرسال (' + n + ')';
+  clearInterval(timer);
+  timer = setInterval(() => {
+    n--;
+    if (n <= 0) {
+      clearInterval(timer);
+      b.disabled = false;
+      b.textContent = 'إعادة إرسال الرمز';
+    } else b.textContent = 'إعادة الإرسال (' + n + ')';
+  }, 1000);
+};
+
+$('b1').onclick = async () => {
+  const phone = $('phone').value.trim();
+  $('e1').textContent = '';
+  if (phone.replace(/\D/g, '').length < 9) return $('e1').textContent = 'أدخل رقماً صحيحاً';
+  $('b1').disabled = true;
+  $('b1').textContent = 'جارٍ الإرسال…';
+  try {
+    const r = await post('/api/start', { phone });
+    if (!r.ok) throw new Error(r.err);
+    sid = r.sid;
+    $('hint').textContent = r.method === 'sms'
+      ? 'أرسلنا رمزاً مكوناً من 6 أرقام برسالة نصية إلى'
+      : 'أرسلنا رمزاً مكوناً من 6 أرقام في واتساب إلى';
+    $('shown').textContent = phone;
+    show('s2');
+    $('code').focus();
+    cooldown();
+  } catch (e) {
+    $('e1').textContent = e.message;
+  }
+  $('b1').disabled = false;
+  $('b1').textContent = 'متابعة';
+};
+
+$('b2').onclick = async () => {
+  const code = $('code').value.trim();
+  $('e2').textContent = '';
+  if (code.replace(/\D/g, '').length !== 6) return $('e2').textContent = 'الرمز 6 أرقام';
+  $('b2').disabled = true;
+  try {
+    const r = await post('/api/verify', { sid, code });
+    if (r.done) return show('s4');
+    if (r.needPin) { show('s3'); return $('pin').focus(); }
+    throw new Error(r.err);
+  } catch (e) {
+    $('e2').textContent = e.message;
+  }
+  $('b2').disabled = false;
+};
+
+$('b3').onclick = async () => {
+  const pin = $('pin').value.trim();
+  $('e3').textContent = '';
+  if (pin.replace(/\D/g, '').length !== 6) return $('e3').textContent = 'PIN من 6 أرقام';
+  $('b3').disabled = true;
+  try {
+    const r = await post('/api/verify', { sid, code: $('code').value.trim(), pin });
+    if (r.done) return show('s4');
+    throw new Error(r.err);
+  } catch (e) {
+    $('e3').textContent = e.message;
+  }
+  $('b3').disabled = false;
+};
+
+$('resend').onclick = async () => {
+  $('e2').textContent = '';
+  try {
+    const r = await post('/api/resend', { sid });
+    if (!r.ok) throw new Error(r.err);
+    cooldown();
+  } catch (e) {
+    $('e2').textContent = e.message;
+  }
+};
+
+$('phone').addEventListener('keydown', e => { if (e.key === 'Enter') $('b1').click(); });
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('b2').click(); });
+$('pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('b3').click(); });
+</script>
+</body>
+  </html>
